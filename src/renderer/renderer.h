@@ -32,8 +32,16 @@ static const Color colors[5] = {{.r = 233, .g = 241, .b = 245, .a = 0xff}, // No
                         {.r = 194, .g = 103, .b = 103, .a = 0xff},  // Wrong
                         {.r = 103, .g = 194, .b = 121, .a = 0xff}}; // Right
 
-void rendererInit(Renderer *renderer, const Game *game, TableLayout layout);
-void rendererDraw(Renderer *renderer, const Game *game, TableLayout layout);
+enum {
+    COLOR_NONE,
+    COLOR_NUMBER_INCOMPLETE,
+    COLOR_NUMBER_COMPLETE,
+    COLOR_NUMBER_WRONG,
+    COLOR_NUMBER_WIN
+};
+
+void rendererInit(Renderer *renderer, Game *game, TableLayout layout);
+void rendererDraw(Renderer *renderer, Game *game, TableLayout layout);
 void rendererDestroy(Renderer *renderer);
 
 #endif //FOURWINDS_RENDERER_H

@@ -11,18 +11,6 @@ typedef enum {
     CELL_LINE
 } CellType;
 
-typedef enum {
-    NUMBER_INCOMPLETE = 1,
-    NUMBER_COMPLETE,
-    NUMBER_WRONG,
-    NUMBER_RIGHT
-} NumberState;
-
-typedef enum {
-    LINE_VERTICAL,
-    LINE_HORIZONTAL
-} LineOrientation;
-
 typedef struct {
     CellType type;
 
@@ -30,12 +18,12 @@ typedef struct {
         struct {
             int total;
             int current;
-            NumberState state;
         } number;
 
         struct {
-            int x, y;
-            LineOrientation orientation;
+            struct {
+                int x, y;
+            } source;
         } line;
     };
 } Cell;
@@ -49,5 +37,8 @@ bool gameInit(Game *game, int size);
 void gameDestroy(Game *game);
 
 Cell *gameGetCell(Game *game, int x, int y);
+bool gameConnectLine(Game *game, int x1, int y1, int x2, int y2);
+bool gameDeleteLine(Game *game, int x1, int y1, int x2, int y2);
+bool gameFunctionLine(Game *game, int x1, int y1, int x2, int y2, bool (*function)(Game*, int, int, int, int));
 
 #endif //FOURWINDS_GAME_H
