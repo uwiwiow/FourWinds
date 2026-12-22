@@ -33,12 +33,22 @@ typedef struct {
     Cell *cells;
 } Game;
 
-bool gameInit(Game *game, int size);
+int gameInit(Game *game, char *filename);
 void gameDestroy(Game *game);
 
 Cell *gameGetCell(Game *game, int x, int y);
+void gameSetCell(Game *game, Cell cell, int x, int y);
 bool gameConnectLine(Game *game, int x1, int y1, int x2, int y2);
 bool gameDeleteLine(Game *game, int x1, int y1, int x2, int y2);
 bool gameFunctionLine(Game *game, int x1, int y1, int x2, int y2, bool (*function)(Game*, int, int, int, int));
+
+static inline int min(int a, int b) {
+    return (a < b) ? a : b;
+}
+
+static inline int max(int a, int b) {
+    return (a > b) ? a : b;
+}
+
 
 #endif //FOURWINDS_GAME_H

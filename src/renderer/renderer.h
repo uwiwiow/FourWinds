@@ -22,13 +22,15 @@ typedef struct {
     Texture2D numberTexture;
     Texture2D lineTexture;
 
+    Font font;
+
     bool numbersDirty;
     bool linesDirty;
 } Renderer;
 
-static const Color colors[5] = {{.r = 233, .g = 241, .b = 245, .a = 0xff}, // None
-                        {.r = 199, .g = 210, .b = 242, .a = 0xff},  // Incomplete
-                        {.r = 103, .g = 126, .b = 194, .a = 0xff},  // Complete
+static const Color colors[5] = {WHITE,                                 // None
+                        {.r = 0x0D, .g = 0x98, .b = 0xBA, .a = 0xff},  // Incomplete
+                        {.r = 0x0e, .g = 0x32, .b = 0x8c, .a = 0xff},  // Complete #0e328c
                         {.r = 194, .g = 103, .b = 103, .a = 0xff},  // Wrong
                         {.r = 103, .g = 194, .b = 121, .a = 0xff}}; // Right
 

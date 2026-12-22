@@ -6,24 +6,32 @@
 
 int main() {
     SetConfigFlags(FLAG_MSAA_4X_HINT);
-    SetTraceLogLevel(LOG_WARNING);
-    InitWindow(560, 560, "Four Winds");
+    SetTraceLogLevel(LOG_ERROR);
+    int windowWidth = 600;
+    int windowHeight = 600;
+    InitWindow(windowWidth, windowHeight, "Four Winds");
 
     SetTargetFPS(60);
 
     Game game;
-    gameInit(&game, 8);
+    if (gameInit(&game, "lvl/8/1")) return 1;
 
     Controller controller;
     controllerInit(&controller);
 
-    TableLayout layout = {.position = {.x = 0.0f, .y = 0.0f}, .cellLength = 70.0f};
+    int length;
+    Vector2 position = {.x = 0, .y = 0};
+    if (windowHeight > windowWidth) {
+        length = windowWidth;
+        position.y = (float)(windowHeight - length) / 2;
+    } else {
+        length = windowHeight;
+        position.x = (float)(windowWidth - length) / 2;
+    }
+
+    TableLayout layout = {.position = position, .cellLength =  (float)length / (float)game.size};
     Renderer renderer;
     rendererInit(&renderer, &game, layout);
-
-    // todo remove
-    *gameGetCell(&game, 1, 0) = (Cell){.type = CELL_NUMBER, .number = {.total = 6, .current = 0}};
-    //
 
     while (!WindowShouldClose()) {
 

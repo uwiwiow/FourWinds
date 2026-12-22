@@ -3,30 +3,69 @@
 //
 
 #include "game.h"
+
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-static inline int min(int a, int b) {
-    return (a < b) ? a : b;
-}
-
-static inline int max(int a, int b) {
-    return (a > b) ? a : b;
-}
+#define _i (int)
 
 
-bool gameInit(Game *game, int size) {
+
+int gameInit(Game *game, char *filename) {
+
+    FILE *fp = fopen(filename, "r");
+    if (!fp) {
+        perror("Could not open the file");
+        return 1;
+    }
+    char line[16];
+
+    fgets(line, sizeof(line), fp);
+    line[strcspn(line, "\r\n")] = '\0';
+    char *token = strtok(line, ",");
+
+    int size = _i strtol(token, nullptr, 10);
+
     game->size = size;
     game->cells = calloc(size * size, sizeof(Cell));
 
+    fgets(line, sizeof(line), fp);
+    line[strcspn(line, "\r\n")] = '\0';
+    token = strtok(line, ",");
+    int pos = _i strtol(token, nullptr, 10);
+    token = strtok(nullptr, ",");
+    int total = _i strtol(token, nullptr, 10);
+
     for (int y = 0; y < game->size; y++) {
         for (int x = 0; x < game->size; x++) {
+
+            if (pos < y * game->size + x) {
+                if (fgets(line, sizeof(line), fp)) {
+                    line[strcspn(line, "\r\n")] = '\0';
+                    token = strtok(line, ",");
+                    pos = _i strtol(token, nullptr, 10);
+                    token = strtok(nullptr, ",");
+                    total = _i strtol(token, nullptr, 10);
+                }
+            }
+
+            if (pos == y * game->size + x) {
+
+                game->cells[pos].type = CELL_NUMBER;
+                game->cells[pos].number.total = total;
+                continue;
+            }
+
             game->cells[y * game->size + x].type = CELL_VOID;
             game->cells[y * game->size + x].line.source.x = -1;
             game->cells[y * game->size + x].line.source.y = -1;
         }
     }
 
-    return game->cells != nullptr;
+    fclose(fp);
+
+    return game->cells == nullptr; // return 0
 }
 
 void gameDestroy(Game *game) {
@@ -71,8 +110,12 @@ bool gameConnectLine(Game *game, int x1, int y1, int x2, int y2) {
 
             if (c->type != CELL_NUMBER) {
 
-                if (c->type == CELL_LINE && c->line.source.x == Source.x && c->line.source.y == Source.y)
-                    continue;
+                if (c->type == CELL_LINE) {
+                    if (c->line.source.x == Source.x && c->line.source.y == Source.y)
+                        continue;
+                    Cell *sourceLine = gameGetCell(game, c->line.source.x, c->line.source.y);
+                    sourceLine->number.current -= 1;
+                }
 
                 if (sourceCell->type == CELL_NUMBER) {
                     c->line.source.x = x1;
@@ -103,8 +146,12 @@ bool gameConnectLine(Game *game, int x1, int y1, int x2, int y2) {
 
             if (c->type != CELL_NUMBER) {
 
-                if (c->type == CELL_LINE && c->line.source.x == Source.x && c->line.source.y == Source.y)
-                    continue;
+                if (c->type == CELL_LINE) {
+                    if (c->line.source.x == Source.x && c->line.source.y == Source.y)
+                        continue;
+                    Cell *sourceLine = gameGetCell(game, c->line.source.x, c->line.source.y);
+                    sourceLine->number.current -= 1;
+                }
 
                 if (sourceCell->type == CELL_NUMBER) {
                     c->line.source.x = x1;

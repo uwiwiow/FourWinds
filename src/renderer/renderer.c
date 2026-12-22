@@ -11,12 +11,14 @@ static void drawGrid(Game *game, TableLayout layout, Image *image) {
     const int width = _i layout.cellLength * game->size;
     const int height = _i layout.cellLength * game->size;
 
-    for (int x = 1; x < game->size; x++) { ImageDrawLineV(image, (Vector2){.x = _f x * layout.cellLength + layout.position.x, .y = layout.position.y}, (Vector2){.x = _f x * layout.cellLength + layout.position.x, .y = layout.position.y + _f width}, LIGHTGRAY); }
-    for (int y = 1; y < game->size; y++) { ImageDrawLineV(image, (Vector2){.x = layout.position.x, .y = _f y * layout.cellLength + layout.position.y}, (Vector2){.x = layout.position.x + _f height, .y = _f y * layout.cellLength + layout.position.y}, LIGHTGRAY); }
+    for (int x = 1; x < game->size; x++) { ImageDrawLineV(image, (Vector2){.x = _f x * layout.cellLength + 0.0f, .y = 0.0f}, (Vector2){.x = _f x * layout.cellLength + 0.0f, .y = 0.0f + _f width}, GetColor(0xB3B3B3FF)); }
+    for (int y = 1; y < game->size; y++) { ImageDrawLineV(image, (Vector2){.x = 0.0f, .y = _f y * layout.cellLength + 0.0f}, (Vector2){.x = 0.0f + _f height, .y = _f y * layout.cellLength + 0.0f}, GetColor(0xB3B3B3FF)); }
+
+    ImageDrawRectangleLines(image, 0, 0, width, height, GetColor(0xB3B3B3FF));
 
 }
 
-static void drawNumbers(Game *game, TableLayout layout, Image *image) {
+static void drawNumbers(Game *game, TableLayout layout, Image *image, Font font) {
     for (int y = 0; y < game->size; y++) {
         for (int x = 0; x < game->size; x++) {
             const Cell c = *gameGetCell(game, x, y);
@@ -25,23 +27,40 @@ static void drawNumbers(Game *game, TableLayout layout, Image *image) {
                 case CELL_LINE:
                     continue;
                 case CELL_NUMBER:
-                    ImageDrawRectangle(image,
-                        _i layout.position.x + x* _i layout.cellLength,
-                        _i layout.position.y + y* _i layout.cellLength,
-                        _i layout.cellLength, _i layout.cellLength,
+
+                    ImageDrawRectangleV(image,
+                        (Vector2) {
+                            .x = _f x* layout.cellLength + 1.0f,
+                            .y = _f y* layout.cellLength + 1.0f},
+                        (Vector2) {
+                            .x = layout.cellLength - 1.0f,
+                            .y = layout.cellLength - 1.0f},
                         colors[c.number.total == c.number.current? COLOR_NUMBER_COMPLETE: (c.number.current > c.number.total ? COLOR_NUMBER_WRONG : COLOR_NUMBER_INCOMPLETE)]);
-                    ImageDrawText(image,
-                        TextFormat("%d", gameGetCell(game, x, y)->number.total),
-                        _i layout.cellLength / 2 - MeasureText(TextFormat("%d", gameGetCell(game, x, y)->number.total), _i layout.cellLength / 2) / 2 + x * _i layout.cellLength,
-                        _i layout.cellLength / 4 + y * _i layout.cellLength,
-                        _i layout.cellLength / 2,
-                        BLACK);
-                    ImageDrawText(image,
-                        TextFormat("%d", gameGetCell(game, x, y)->number.current),
-                        _i layout.cellLength / 6 - MeasureText(TextFormat("%d", gameGetCell(game, x, y)->number.total), _i layout.cellLength / 4) / 2 + x * _i layout.cellLength,
-                        _i layout.cellLength / 10 + y * _i layout.cellLength,
-                        _i layout.cellLength / 4,
-                        BLACK);
+
+                    const char* textTotal = TextFormat("%d", c.number.total);
+                    float fontSize = layout.cellLength / 2;
+                    ImageDrawTextEx(
+                        image,
+                        font,
+                        textTotal,
+                        (Vector2) {
+                            .x = layout.cellLength / 2 - MeasureTextEx(font, textTotal, fontSize, 1.0f).x / 2 + _f x * layout.cellLength ,
+                            .y = layout.cellLength / 4 + _f y * layout.cellLength},
+                        fontSize,
+                        1.0f,
+                        WHITE);
+
+                    const char* textCurrent = TextFormat("%d", c.number.current);
+                    fontSize = layout.cellLength / 4;
+                    ImageDrawTextEx(image,
+                        font,
+                        textCurrent,
+                        (Vector2) {
+                            .x = layout.cellLength / 6 - MeasureTextEx(font, textCurrent, fontSize, 1.0f).x / 2 + _f x * layout.cellLength ,
+                            .y = layout.cellLength / 10 + _f y * layout.cellLength},
+                        fontSize,
+                        1.0f,
+                        GRAY);
                 default:
             }
         }
@@ -51,7 +70,7 @@ static void drawNumbers(Game *game, TableLayout layout, Image *image) {
 static void updateNumbers(Renderer *renderer, Game *game, TableLayout layout) {
     ImageClearBackground(&renderer->numberImage, BLANK);
 
-    drawNumbers(game, layout, &renderer->numberImage);
+    drawNumbers(game, layout, &renderer->numberImage, renderer->font);
 
     UpdateTexture(renderer->numberTexture, renderer->numberImage.data);
 }
@@ -111,6 +130,11 @@ static void updateLines(Renderer *renderer, Game *game, TableLayout layout) {
 }
 
 void rendererInit(Renderer *renderer, Game *game, TableLayout layout) {
+
+    Font font = LoadFont("assets/fonts/BackgroundeseHD-Regular.ttf");
+    if (IsFontValid(font)) renderer->font = font;
+    else renderer->font = GetFontDefault();
+
     const int width = _i layout.cellLength * game->size;
     const int height = _i layout.cellLength * game->size;
 
@@ -139,9 +163,9 @@ void rendererDraw(Renderer *renderer, Game *game, TableLayout layout) {
         renderer->linesDirty = false;
     }
 
+    DrawTextureV(renderer->gridTexture, layout.position, WHITE);
     DrawTextureV(renderer->lineTexture, layout.position, WHITE);
     DrawTextureV(renderer->numberTexture, layout.position, WHITE);
-    DrawTextureV(renderer->gridTexture, layout.position, WHITE);
 }
 
 void rendererDestroy(Renderer *renderer) {
@@ -152,4 +176,6 @@ void rendererDestroy(Renderer *renderer) {
     UnloadTexture(renderer->gridTexture);
     UnloadTexture(renderer->numberTexture);
     UnloadTexture(renderer->lineTexture);
+
+    UnloadFont(renderer->font);
 }
