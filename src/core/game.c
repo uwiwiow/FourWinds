@@ -10,8 +10,6 @@
 
 #define _i (int)
 
-
-
 int gameInit(Game *game, char *filename) {
 
     FILE *fp = fopen(filename, "r");
@@ -207,10 +205,18 @@ bool gameDeleteLine(Game *game, int x1, int y1, int x2, int y2) {
             if (c->type == CELL_VOID) continue;
 
             if (c->type != CELL_NUMBER) {
+
+                if (c->line.source.x != Source.x || c->line.source.y != Source.y) {
+                    Cell *sourceLine = gameGetCell(game, c->line.source.x, c->line.source.y);
+                    sourceLine->number.current -= 1;
+                } else {
+                    sourceCell->number.current -= 1;
+                }
+
                 c->line.source.x = -1;
                 c->line.source.y = -1;
                 c->type = CELL_VOID;
-                sourceCell->number.current -= 1;
+
             }
             else if (x != Source.x || y1 != Source.y)
                 return true;
@@ -227,10 +233,18 @@ bool gameDeleteLine(Game *game, int x1, int y1, int x2, int y2) {
             if (c->type == CELL_VOID) continue;
 
             if (c->type != CELL_NUMBER) {
+
+                if (c->line.source.x != Source.x || c->line.source.y != Source.y) {
+                    Cell *sourceLine = gameGetCell(game, c->line.source.x, c->line.source.y);
+                    sourceLine->number.current -= 1;
+                } else {
+                    sourceCell->number.current -= 1;
+                }
+
                 c->line.source.x = -1;
                 c->line.source.y = -1;
                 c->type = CELL_VOID;
-                sourceCell->number.current -= 1;
+
             }
             else if (x1 != Source.x || y != Source.y)
                 return true;
