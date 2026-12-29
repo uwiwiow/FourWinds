@@ -11,19 +11,23 @@ typedef enum {
     CELL_LINE
 } CellType;
 
+enum {
+    N = 1,
+    E = 2,
+    S = 4,
+    W = 8
+};
+
 typedef struct {
     CellType type;
 
     union {
         struct {
             int total;
-            int current;
         } number;
 
         struct {
-            struct {
-                int x, y;
-            } source;
+            int rope;
         } line;
     };
 } Cell;
@@ -37,10 +41,11 @@ int gameInit(Game *game, char *filename);
 void gameDestroy(Game *game);
 
 Cell *gameGetCell(Game *game, int x, int y);
-void gameSetCell(Game *game, Cell cell, int x, int y);
-bool gameConnectLine(Game *game, int x1, int y1, int x2, int y2);
-bool gameDeleteLine(Game *game, int x1, int y1, int x2, int y2);
-bool gameFunctionLine(Game *game, int x1, int y1, int x2, int y2, bool (*function)(Game*, int, int, int, int));
+Cell *gameGetCellIndex(Game *game, int index);
+int gameCountNumberLines(Game *game, int x, int y);
+void gameConnectLine(Game *game, int x1, int y1, int x2, int y2);
+void gameDeleteLine(Game *game, int x1, int y1, int x2, int y2);
+void gameFunctionLine(Game *game, int x1, int y1, int x2, int y2, void (*function)(Game*, int, int, int, int));
 
 static inline int min(int a, int b) {
     return (a < b) ? a : b;

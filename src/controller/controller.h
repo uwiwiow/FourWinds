@@ -9,7 +9,7 @@
 
 typedef struct {
     bool connecting;
-    bool (*connectionFunction)(Game*, int, int, int, int);
+    void (*connectionFunction)(Game*, int, int, int, int);
 
     struct {
         int x,y;

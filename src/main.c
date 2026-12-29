@@ -41,10 +41,10 @@ int main() {
         ControllerChanges changes = {0};
 
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-            bool (*function)(Game*, int, int, int, int) =
+            void (*function)(Game*, int, int, int, int) =
                 IsMouseButtonPressed(MOUSE_BUTTON_LEFT)
-                    ? (bool (*)(Game*, int, int, int, int)) gameConnectLine
-                    : (bool (*)(Game*, int, int, int, int)) gameDeleteLine;
+                    ? (void (*)(Game*, int, int, int, int)) gameConnectLine
+                    : (void (*)(Game*, int, int, int, int)) gameDeleteLine;
 
             changes = controllerBeginConnection(&controller, &game, x, y);
             controller.connectionFunction = function;

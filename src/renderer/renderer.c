@@ -28,6 +28,8 @@ static void drawNumbers(Game *game, TableLayout layout, Image *image, Font font)
                     continue;
                 case CELL_NUMBER:
 
+                    int current = gameCountNumberLines(game, x, y);
+
                     ImageDrawRectangleV(image,
                         (Vector2) {
                             .x = _f x* layout.cellLength + 1.0f,
@@ -35,7 +37,7 @@ static void drawNumbers(Game *game, TableLayout layout, Image *image, Font font)
                         (Vector2) {
                             .x = layout.cellLength - 1.0f,
                             .y = layout.cellLength - 1.0f},
-                        colors[c.number.total == c.number.current? COLOR_NUMBER_COMPLETE: (c.number.current > c.number.total ? COLOR_NUMBER_WRONG : COLOR_NUMBER_INCOMPLETE)]);
+                        colors[c.number.total == current? COLOR_NUMBER_COMPLETE: (current > c.number.total ? COLOR_NUMBER_WRONG : COLOR_NUMBER_INCOMPLETE)]);
 
                     const char* textTotal = TextFormat("%d", c.number.total);
                     float fontSize = layout.cellLength / 2;
@@ -50,7 +52,7 @@ static void drawNumbers(Game *game, TableLayout layout, Image *image, Font font)
                         1.0f,
                         WHITE);
 
-                    const char* textCurrent = TextFormat("%d", c.number.current);
+                    const char* textCurrent = TextFormat("%d", current);
                     fontSize = layout.cellLength / 4;
                     ImageDrawTextEx(image,
                         font,
@@ -96,17 +98,28 @@ static void drawLines(Game *game, TableLayout layout, Image *image) {
                     float x3 = _f x * l + l / 2;
                     float y3 = _f y * l + l / 2;
                     float x4 = 0, y4 = 0;
-                    if (x == c.line.source.x && y == c.line.source.y) {
-                        // this is an error
-                        return;
-                    }
-                    if (x == c.line.source.x) {
-                        x4 = x3;
-                        y4 = y3 + (c.line.source.y > y ? l : -l);
-                    }
-                    if (y == c.line.source.y) {
-                        x4 = x3 + (c.line.source.x > x ? l : -l);
-                        y4 = y3;
+
+                    for (int bit = 1; bit <= 8; bit <<= 1) {
+                        switch (c.line.rope & bit) {
+                            case N:
+                                y4 = y3;
+                                y3 = _f y * l;
+                                x4 = x3;
+                                break;
+                            case S:
+                                y4 = _f y * l + l;
+                                x4 = x3;
+                                break;
+                            case E:
+                                x4 = x3;
+                                x3 = _f x * l + l;
+                                y4 = y3;
+                                break;
+                            case W:
+                                x4 = _f x * l;
+                                y4 = y3;
+                                break;
+                        }
                     }
 
                     ImageDrawLineEx(
