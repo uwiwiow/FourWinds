@@ -10,7 +10,20 @@
 
 #define _i (int)
 
-int gameInit(Game *game, char *filename) {
+int gameInit(Game *game, int size) {
+
+    game->size = size;
+    game->cells = calloc(size * size, sizeof(Cell));
+
+    for (int i = 0; i < game->size*game->size; i++) {
+        game->cells[i].type = CELL_VOID;
+        game->cells[i].number.total = 0;
+    }
+
+    return game->cells == nullptr; // return 0
+}
+
+int gameInitLoad(Game *game, char *filename) {
 
     FILE *fp = fopen(filename, "r");
     if (!fp) {
@@ -130,12 +143,12 @@ void gameConnectLine(Game *game, int x1, int y1, int x2, int y2) {
 
     switch (d) {
         case N:
-            step = -8;
+            step = -game->size;
             count = y2 - y1;
             l = N + S;
             break;
         case S:
-            step = 8;
+            step = game->size;
             count = y2 - y1;
             l = N + S;
             break;
@@ -187,11 +200,11 @@ void gameDeleteLine(Game *game, int x1, int y1, int x2, int y2) {
 
     switch (d) {
         case N:
-            step = -8;
+            step = -game->size;
             count = y2 - y1;
             break;
         case S:
-            step = 8;
+            step = game->size;
             count = y2 - y1;
             break;
         case E:

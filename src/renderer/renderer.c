@@ -76,7 +76,7 @@ static void updateNumbers(Renderer *renderer, Game *game, TableLayout layout) {
 
     UpdateTexture(renderer->numberTexture, renderer->numberImage.data);
 }
-// todo add option to color lines only from one source, using ctrl or smth
+
 static void drawLines(Game *game, TableLayout layout, Image *image) {
     for (int y = 0; y < game->size; y++) {
         for (int x = 0; x < game->size; x++) {

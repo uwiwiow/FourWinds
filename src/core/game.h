@@ -37,7 +37,8 @@ typedef struct {
     Cell *cells;
 } Game;
 
-int gameInit(Game *game, char *filename);
+int gameInit(Game *game, int size);
+int gameInitLoad(Game *game, char *filename);
 void gameDestroy(Game *game);
 
 Cell *gameGetCell(Game *game, int x, int y);

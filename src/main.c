@@ -7,14 +7,14 @@
 int main() {
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     SetTraceLogLevel(LOG_ERROR);
-    int windowWidth = 600;
-    int windowHeight = 600;
+    int windowWidth = 630;
+    int windowHeight = 630;
     InitWindow(windowWidth, windowHeight, "Four Winds");
 
     SetTargetFPS(60);
 
     Game game;
-    if (gameInit(&game, "lvl/8/1")) return 1;
+    if (gameInit(&game, 9)) return 1;
 
     Controller controller;
     controllerInit(&controller);
