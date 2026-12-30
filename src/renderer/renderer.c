@@ -40,26 +40,28 @@ static void drawNumbers(Game *game, TableLayout layout, Image *image, Font font)
                         colors[c.number.total == current? COLOR_NUMBER_COMPLETE: (current > c.number.total ? COLOR_NUMBER_WRONG : COLOR_NUMBER_INCOMPLETE)]);
 
                     const char* textTotal = TextFormat("%d", c.number.total);
-                    float fontSize = layout.cellLength / 2;
+                    float fontSize = layout.cellLength * 0.60f;
+                    Vector2 pos = {
+                        .x = layout.cellLength / 2 - MeasureTextEx(font, textTotal, fontSize, 1.0f).x / 2 + _f x * layout.cellLength + layout.cellLength / 30,
+                        .y = layout.cellLength / 4 + _f y * layout.cellLength};
                     ImageDrawTextEx(
                         image,
                         font,
                         textTotal,
-                        (Vector2) {
-                            .x = layout.cellLength / 2 - MeasureTextEx(font, textTotal, fontSize, 1.0f).x / 2 + _f x * layout.cellLength ,
-                            .y = layout.cellLength / 4 + _f y * layout.cellLength},
+                        pos,
                         fontSize,
                         1.0f,
                         WHITE);
 
                     const char* textCurrent = TextFormat("%d", current);
-                    fontSize = layout.cellLength / 4;
+                    fontSize = layout.cellLength * 0.25f;
+                    pos = (Vector2) {
+                        .x = _f x * layout.cellLength + 3.0f,
+                        .y = _f y * layout.cellLength + 3.0f};
                     ImageDrawTextEx(image,
                         font,
                         textCurrent,
-                        (Vector2) {
-                            .x = layout.cellLength / 6 - MeasureTextEx(font, textCurrent, fontSize, 1.0f).x / 2 + _f x * layout.cellLength ,
-                            .y = layout.cellLength / 10 + _f y * layout.cellLength},
+                        pos,
                         fontSize,
                         1.0f,
                         GRAY);
@@ -144,7 +146,8 @@ static void updateLines(Renderer *renderer, Game *game, TableLayout layout) {
 
 void rendererInit(Renderer *renderer, Game *game, TableLayout layout) {
 
-    Font font = LoadFont("assets/fonts/BackgroundeseHD-Regular.ttf");
+    Font font = LoadFontFourWinds();
+
     if (IsFontValid(font)) renderer->font = font;
     else renderer->font = GetFontDefault();
 
@@ -190,5 +193,5 @@ void rendererDestroy(Renderer *renderer) {
     UnloadTexture(renderer->numberTexture);
     UnloadTexture(renderer->lineTexture);
 
-    UnloadFont(renderer->font);
+    UnloadFontFourWinds(renderer->font);
 }

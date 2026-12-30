@@ -1,5 +1,3 @@
-#include <raylib.h>
-
 #include "controller.h"
 #include "game.h"
 #include "renderer.h"

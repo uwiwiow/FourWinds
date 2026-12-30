@@ -4,8 +4,6 @@
 
 #include "controller.h"
 
-#include <raylib.h>
-
 void controllerInit(Controller *controller) {
     *controller = (Controller){0};
 }

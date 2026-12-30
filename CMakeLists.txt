@@ -15,6 +15,7 @@ target_include_directories(fourwinds PRIVATE
         src/core
         src/controller
         src/renderer
+        src/renderer/assets
 )
 
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")

@@ -6,7 +6,7 @@
 #define FOURWINDS_RENDERER_H
 
 #include "game.h"
-#include <raylib.h>
+#include "assets/font.h"
 
 typedef struct {
     Vector2 position;
