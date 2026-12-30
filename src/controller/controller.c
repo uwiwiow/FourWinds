@@ -39,8 +39,6 @@ ControllerChanges controllerUpdateConnection(Controller *controller, Game *game,
     controller->current.x = x;
     controller->current.y = y;
 
-    changes.linesChanged = true;
-
     return changes;
 }
 
@@ -50,7 +48,7 @@ ControllerChanges controllerEndConnection(Controller *controller, Game *game) {
     if (!controller->connecting)
         return changes;
 
-    gameFunctionLine(
+    gameFunction(
         game,
         controller->start.x,
         controller->start.y,

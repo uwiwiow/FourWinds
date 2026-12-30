@@ -39,10 +39,16 @@ int main() {
         ControllerChanges changes = {0};
 
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-            void (*function)(Game*, int, int, int, int) =
+            GameFunction function =
                 IsMouseButtonPressed(MOUSE_BUTTON_LEFT)
-                    ? (void (*)(Game*, int, int, int, int)) gameConnectLine
-                    : (void (*)(Game*, int, int, int, int)) gameDeleteLine;
+                    ? gameConnectLine
+                    : gameDeleteLine;
+
+            if (IsKeyDown(KEY_LEFT_CONTROL))
+                function = gameSetCellNumber;
+
+            if (IsKeyDown(KEY_LEFT_ALT))
+                function = gameSetCellVoid;
 
             changes = controllerBeginConnection(&controller, &game, x, y);
             controller.connectionFunction = function;

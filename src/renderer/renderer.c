@@ -128,7 +128,7 @@ static void drawLines(Game *game, TableLayout layout, Image *image) {
                         image,
                         (Vector2){.x = x3, .y = y3},
                         (Vector2){.x = x4, .y = y4},
-                        8,
+                        _i layout.cellLength / 5,
                         BLACK);
                 default:
             }

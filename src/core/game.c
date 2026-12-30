@@ -226,7 +226,10 @@ void gameDeleteLine(Game *game, int x1, int y1, int x2, int y2) {
 
         if (c == nullptr) return;
 
-        if (c->type == CELL_NUMBER) continue;
+        if (c->type == CELL_NUMBER) {
+            i += step;
+            continue;
+        }
 
         c->line.rope = 0;
         c->type = CELL_VOID;
@@ -235,6 +238,38 @@ void gameDeleteLine(Game *game, int x1, int y1, int x2, int y2) {
 
 }
 
-void gameFunctionLine(Game *game, int x1, int y1, int x2, int y2, void (*function)(Game*, int, int, int, int)) {
+void gameSetCellNumber(Game *game, int x1, int y1, int x2, int y2) {
+    if (x1 < 0 || y1 < 0 ||
+x1 >= game->size || y1 >= game->size)
+        return;
+    if (x2 < 0 || y2 < 0 ||
+    x2 >= game->size || y2 >= game->size)
+        return;
+
+    Cell *cell = gameGetCell(game, x1, y1);
+    if (cell == nullptr) return;
+
+    cell->type = CELL_NUMBER;
+    cell->number.total = gameCountNumberLines(game, x1, y1);
+
+}
+
+void gameSetCellVoid(Game *game, int x1, int y1, int x2, int y2) {
+    if (x1 < 0 || y1 < 0 ||
+x1 >= game->size || y1 >= game->size)
+        return;
+    if (x2 < 0 || y2 < 0 ||
+    x2 >= game->size || y2 >= game->size)
+        return;
+
+    Cell *cell = gameGetCell(game, x1, y1);
+    if (cell == nullptr) return;
+
+    cell->type = CELL_VOID;
+    cell->number.total = 0;
+
+}
+
+void gameFunction(Game *game, int x1, int y1, int x2, int y2, void (*function)(Game*, int, int, int, int)) {
     function(game, x1, y1, x2, y2);
 }
